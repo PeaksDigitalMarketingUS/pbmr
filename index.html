@@ -3627,7 +3627,20 @@
             select.setAttribute('data-ct-select', 'true');
             select.setAttribute('data-ct-field', 'company_type');
 
-            ['', 'Plumber', 'Mitigation Company', 'Asbestos Abatement', 'Mold Remediation'].forEach(function (opt) {
+            [
+              '',
+              'Plumber',
+              'Mitigation Company',
+              'Asbestos Abatement',
+              'Mold Remediation',
+              'Asbestos Testing',
+              'Electrician',
+              'HVAC',
+              'Painter',
+              'Roofing',
+              'Remodeling / Reconstruction',
+              'Other'
+            ].forEach(function (opt) {
               var el = document.createElement('option');
               el.value = opt;
               el.textContent = opt === '' ? 'Select company type...' : opt;
