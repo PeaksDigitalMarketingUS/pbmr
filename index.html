@@ -1303,6 +1303,13 @@
       }
 
       @media (max-width: 768px) {
+        .section {
+          padding-left: 1rem;
+          padding-right: 1rem;
+        }
+        .form-container {
+          padding: 1.25rem;
+        }
         .partner-grid,
         .about-grid,
         .contact-grid {
@@ -1359,7 +1366,7 @@
       .mobile-nav-link.active {
         color: var(--orange);
       }
-      select[data-ct-field="company_type"] {
+      select[data-ct-select] {
         width: 100%;
         height: 46px;
         padding: 10px 15px;
@@ -1380,7 +1387,7 @@
         background-position: right 15px center;
         cursor: pointer;
       }
-      select[data-ct-field="company_type"]:focus {
+      select[data-ct-select]:focus {
         outline: none;
         border-color: rgb(50, 50, 50);
       }
@@ -1436,6 +1443,7 @@
         </button>
         <button class="nav-link" onclick="showPage('about')">About</button>
         <button class="nav-link" onclick="showPage('join')">Join Free</button>
+        <button class="nav-link" onclick="showPage('refer')">Refer a Job</button>
         <button class="nav-link" onclick="showPage('careers')">Careers</button>
         <button class="nav-link" onclick="showPage('contact')">Contact</button>
       </div>
@@ -1475,6 +1483,9 @@
       </button>
       <button class="mobile-nav-link" onclick="showPage('join')">
         Join the Network — Free
+      </button>
+      <button class="mobile-nav-link" onclick="showPage('refer')">
+        Refer a Job
       </button>
       <button class="mobile-nav-link" onclick="showPage('careers')">
         Careers
@@ -2967,6 +2978,32 @@
     </div>
 
     <!-- ════════════════════════════════════
+     PAGE: REFER A JOB
+════════════════════════════════════ -->
+    <div id="page-refer" class="page">
+      <div class="page-hero">
+        <p class="page-hero-eyebrow">Pipe Burst Hotline — Partner Referrals</p>
+        <h1>Refer a Job —<br /><span>Earn Up to 5%</span></h1>
+        <p>
+          Refer a project to our network and earn up to 5% of the total job value upon
+          successful completion.
+        </p>
+      </div>
+      <section class="section" style="background: var(--off-white)">
+        <div class="section-inner">
+          <div class="form-container" style="margin-top: 0">
+            <!-- Begin Constant Contact Inline Form Code -->
+            <div
+              class="ctct-inline-form"
+              data-form-id="f526b965-e0c4-47a1-9b29-15a7917f416b"
+            ></div>
+            <!-- End Constant Contact Inline Form Code -->
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ════════════════════════════════════
      PAGE: CAREERS
 ════════════════════════════════════ -->
     <div id="page-careers" class="page">
@@ -3502,6 +3539,9 @@
         <button class="footer-link" onclick="showPage('join')">
           Join Free
         </button>
+        <button class="footer-link" onclick="showPage('refer')">
+          Refer a Job
+        </button>
         <button class="footer-link" onclick="showPage('careers')">
           Careers
         </button>
@@ -3574,6 +3614,8 @@
           about:
             "About Pipe Burst Hotline | Denver Coordinated Disaster Restoration Network",
           join: "Join the Pipe Burst Hotline Network Free | Denver Restoration Partner Application",
+          refer:
+            "Refer a Job — Earn Up to 5% | Pipe Burst Hotline Partner Referrals | Denver",
           careers:
             "Careers at Pipe Burst Hotline | Field Sales Denver | Restoration Network Jobs",
           contact:
@@ -3619,56 +3661,71 @@
           originalShowPage(page);
         };
 
+        function pageFromHash() {
+          const h = (location.hash || '').replace('#', '');
+          return h && document.getElementById('page-' + h) ? h : null;
+        }
+
         // Handle browser back/forward button
         window.addEventListener('popstate', function(e) {
-          const page = (e.state && e.state.page) ? e.state.page : 'home';
+          const page = (e.state && e.state.page) ? e.state.page : (pageFromHash() || 'home');
           originalShowPage(page);
         });
 
-        // Set initial history entry for current page on load
-        history.replaceState({ page: 'home' }, '', '#home');
+        // Set initial history entry for current page on load (supports deep links like /#refer)
+        const startPage = pageFromHash() || 'home';
+        history.replaceState({ page: startPage }, '', '#' + startPage);
+        if (startPage !== 'home') originalShowPage(startPage);
       })();
     </script>
     <script>
       (function () {
+        var TRADES = [
+          'Plumber',
+          'Mitigation Company',
+          'Asbestos Abatement',
+          'Mold Remediation',
+          'Asbestos Testing',
+          'Electrician',
+          'HVAC',
+          'Painter',
+          'Roofing',
+          'Remodeling / Reconstruction',
+          'Other'
+        ];
+
+        // Constant Contact custom text fields that become dropdowns
+        var FIELDS = [
+          { selector: 'input[name="custom_field_string_company_type"]', key: 'company_type', placeholder: 'Select company type...' },
+          { selector: 'input[name*="type_of_work"]', key: 'type_of_work', placeholder: 'Select type of work...' }
+        ];
+
         function injectDropdowns() {
-          var inputs = document.querySelectorAll('input[name="custom_field_string_company_type"]');
-          inputs.forEach(function (input) {
-            if (input.type === 'hidden') return;
+          FIELDS.forEach(function (f) {
+            document.querySelectorAll(f.selector).forEach(function (input) {
+              if (input.type === 'hidden') return;
 
-            var select = document.createElement('select');
-            select.className = input.className;
-            select.setAttribute('data-ct-select', 'true');
-            select.setAttribute('data-ct-field', 'company_type');
+              var select = document.createElement('select');
+              select.className = input.className;
+              select.setAttribute('data-ct-select', 'true');
+              select.setAttribute('data-ct-field', f.key);
 
-            [
-              '',
-              'Plumber',
-              'Mitigation Company',
-              'Asbestos Abatement',
-              'Mold Remediation',
-              'Asbestos Testing',
-              'Electrician',
-              'HVAC',
-              'Painter',
-              'Roofing',
-              'Remodeling / Reconstruction',
-              'Other'
-            ].forEach(function (opt) {
-              var el = document.createElement('option');
-              el.value = opt;
-              el.textContent = opt === '' ? 'Select company type...' : opt;
-              select.appendChild(el);
+              [''].concat(TRADES).forEach(function (opt) {
+                var el = document.createElement('option');
+                el.value = opt;
+                el.textContent = opt === '' ? f.placeholder : opt;
+                select.appendChild(el);
+              });
+
+              input.type = 'hidden';
+              input.value = '';
+
+              select.addEventListener('change', function () {
+                input.value = select.value;
+              });
+
+              input.parentNode.insertBefore(select, input);
             });
-
-            input.type = 'hidden';
-            input.value = '';
-
-            select.addEventListener('change', function () {
-              input.value = select.value;
-            });
-
-            input.parentNode.insertBefore(select, input);
           });
         }
 
