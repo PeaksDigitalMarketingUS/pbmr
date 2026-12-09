@@ -1302,6 +1302,16 @@
         transition: all 0.3s;
       }
 
+      /* Switch to the menu button before the desktop nav runs out of room */
+      @media (max-width: 1200px) {
+        .nav-links {
+          display: none;
+        }
+        .mobile-menu-btn {
+          display: flex;
+        }
+      }
+
       @media (max-width: 768px) {
         .section {
           padding-left: 1rem;
@@ -3594,6 +3604,15 @@
           }
         });
 
+        document.querySelectorAll(".mobile-nav-link").forEach((l) => {
+          if (
+            l.getAttribute("onclick") &&
+            l.getAttribute("onclick").includes("'" + pageId + "'")
+          ) {
+            l.classList.add("active");
+          }
+        });
+
         const mobileNav = document.getElementById("mobileNav");
         if (mobileNav.classList.contains("open")) toggleMobile();
 
@@ -3729,10 +3748,60 @@
           });
         }
 
+        // Refer a Job form: Constant Contact lists custom fields alphabetically,
+        // so move them into a friendlier order (homeowner first, referrer last).
+        var REFER_ORDER = [
+          'first_name',
+          'last_name',
+          'phone',
+          'email_address',
+          'custom_field_string_property_address',
+          'custom_field_string_type_of_work_needed',
+          'custom_field_string_job_notes',
+          'custom_field_string_referrer_name',
+          'custom_field_string_referrer_company',
+          'custom_field_string_referrer_phone',
+          'custom_field_string_referrer_email'
+        ];
+
+        function reorderReferFields() {
+          var form = document.querySelector('#page-refer form.ctct-form-custom');
+          if (!form || form.getAttribute('data-ordered')) return;
+
+          var fields = {};
+          Array.prototype.forEach.call(form.children, function (child) {
+            if (!child.classList.contains('ctct-form-field')) return;
+            var input = child.querySelector('input');
+            if (input) fields[input.name] = child;
+          });
+
+          // Only reorder once every expected field has rendered
+          if (!REFER_ORDER.every(function (n) { return fields[n]; })) return;
+
+          var anchor = null;
+          Array.prototype.forEach.call(form.children, function (child) {
+            if (anchor) return;
+            if (
+              !child.classList.contains('ctct-form-header') &&
+              !child.classList.contains('ctct-form-text') &&
+              !child.classList.contains('ctct-form-field')
+            ) {
+              anchor = child;
+            }
+          });
+
+          form.setAttribute('data-ordered', 'true');
+          REFER_ORDER.forEach(function (n) {
+            form.insertBefore(fields[n], anchor);
+          });
+        }
+
         injectDropdowns();
+        reorderReferFields();
 
         var observer = new MutationObserver(function () {
           injectDropdowns();
+          reorderReferFields();
         });
 
         observer.observe(document.body, { childList: true, subtree: true });
